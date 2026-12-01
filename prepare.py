@@ -1,6 +1,6 @@
 # Turns a plain text file into the two files the C/CUDA trainers read:
-#   data/vocab.txt   first line: number of words, then "word count" per line
-#   data/corpus.bin  the text as int32 word ids
+#   data/generated/vocab.txt   first line: number of words, then "word count" per line
+#   data/generated/corpus.bin  the text as int32 word ids
 #
 # Usage: python3 prepare.py data/text8
 

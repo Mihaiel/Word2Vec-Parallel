@@ -6,6 +6,7 @@
 #                 human similarity scores.
 #
 # Usage: python3 evaluate.py data/questions-words.txt data/ws353.csv
+# For me specifically: ~/.venvs/manim/bin/python evaluate.py data/questions-words.txt data/ws353.csv
 
 import sys
 import numpy as np
@@ -13,7 +14,7 @@ import numpy as np
 TOP = 30000
 
 # load words and vectors
-f = open("data/vocab.txt")
+f = open("data/generated/vocab.txt")
 n = int(f.readline())
 words = []
 for line in f:

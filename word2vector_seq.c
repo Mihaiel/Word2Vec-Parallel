@@ -2,8 +2,8 @@
  * B0: sequential skip-gram with negative sampling (SGNS).
  *
  * Input  (made by prepare.py):
- *   data/vocab.txt   first line: number of words, then "word count" per line
- *   data/corpus.bin  the training text as int word ids
+ *   data/generated/vocab.txt   first line: number of words, then "word count" per line
+ *   data/generated/corpus.bin  the training text as int word ids
  * Output:
  *   out/W.bin        the embedding matrix W (vocab_size x DIM floats)
  *
@@ -94,7 +94,7 @@ void build_table(void) {
 
     for (i = 0; i < vocab_size; i++) 
     {
-        total += pow(counts[i], 0.75)
+        total += pow(counts[i], 0.75);
     }
 
     for (i = 0; i < vocab_size; i++) {
@@ -166,10 +166,10 @@ int main(void) {
     FILE *f;
 
     // The corpus is the whole plain .txt
-    load_corpus("data/corpus.bin");
+    load_corpus("data/generated/corpus.bin");
 
     // The vocabulary is build from the corpus -> e.g.: the = 0, king = 1, rules = 2 ...
-    load_vocab("data/vocab.txt");
+    load_vocab("data/generated/vocab.txt");
     build_table();
     printf("vocab %d words, corpus %lld tokens\n", vocab_size, n_tokens);
 
