@@ -1,0 +1,73 @@
+# Turns a plain text file into the two files the C/CUDA trainers read:
+#   data/vocab.txt   first line: number of words, then "word count" per line
+#   data/corpus.bin  the text as int32 word ids
+#
+# Usage: python3 prepare.py data/text8
+
+import sys
+import re
+import math
+import random
+import array
+
+MIN_COUNT = 5    # drop words that appear less often than this
+SAMPLE = 1e-4    # subsampling of frequent words ("the", "of", ...)
+
+# read the whole file into one string
+f = open(sys.argv[1])
+content = f.read()
+f.close()
+
+# normalise: make everything lowercase
+content = content.lower()
+
+# tokenize: a word is a run of letters a-z; spaces, digits and punctuation between words are dropped
+text = re.findall("[a-z]+", content)
+
+# frequency of every word: how often it appears in the text
+frequency = {}
+for w in text:
+    if w in frequency:
+        frequency[w] += 1
+    else:
+        frequency[w] = 1
+
+# keep frequent enough words, most frequent first (id 0 = most frequent)
+pairs = []
+for w in frequency:
+    if frequency[w] >= MIN_COUNT:
+        pairs.append((frequency[w], w))
+pairs.sort(reverse=True)
+
+ids = {}
+total = 0
+for i in range(len(pairs)):
+    count, w = pairs[i]
+    ids[w] = i
+    total += count
+
+# convert the text to ids; randomly drop some occurrences of very
+# frequent words (same formula as word2vec.c)
+random.seed(1)
+corpus = []
+for w in text:
+    if w not in ids:
+        continue
+    keep = (math.sqrt(frequency[w] / (SAMPLE * total)) + 1) * (SAMPLE * total) / frequency[w]
+    if keep < random.random():
+        continue
+    corpus.append(ids[w])
+
+f = open("data/vocab.txt", "w")
+f.write(str(len(pairs)) + "\n")
+for count, w in pairs:
+    f.write(w + " " + str(count) + "\n")
+f.close()
+
+f = open("data/corpus.bin", "wb")
+array.array("i", corpus).tofile(f)
+f.close()
+
+print("words in text:   ", len(text))
+print("vocabulary size: ", len(pairs))
+print("tokens kept:     ", len(corpus))
