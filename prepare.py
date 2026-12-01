@@ -58,13 +58,20 @@ for w in text:
         continue
     corpus.append(ids[w])
 
-f = open("data/vocab.txt", "w")
+# the vocab contains pretty much 2 things at the same time:
+# 1. it contains the frequency of every word as long as freq > MIN_COUNT
+# 2. every row represents the words actual mapping to an index ID
+# so the -> 0, king -> 1, rules -> 2 ... and so on
+
+f = open("data/generated/vocab.txt", "w")
 f.write(str(len(pairs)) + "\n")
 for count, w in pairs:
     f.write(w + " " + str(count) + "\n")
 f.close()
 
-f = open("data/corpus.bin", "wb")
+# corpus.bin is the same text (text8) that we just processed, but now instead of actual text
+# only the number so "the king and the queen ruled..." => "0 1 2 0 3 4..."
+f = open("data/generated/corpus.bin", "wb")
 array.array("i", corpus).tofile(f)
 f.close()
 
