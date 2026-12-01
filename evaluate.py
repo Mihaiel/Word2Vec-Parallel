@@ -13,7 +13,7 @@ import numpy as np
 
 TOP = 30000
 
-# load words and vectors
+# Load the generated vocabulary
 f = open("data/generated/vocab.txt")
 n = int(f.readline())
 words = []
@@ -21,6 +21,7 @@ for line in f:
     words.append(line.split()[0])
 f.close()
 
+# Read the output embeddings
 W = np.fromfile("out/W.bin", dtype=np.float32).reshape(n, -1)
 W = W / np.linalg.norm(W, axis=1, keepdims=True)   # unit length -> dot = cosine
 
@@ -33,6 +34,12 @@ for i in range(n):
 # We then get +1 if they are absolutely identical or -1 if they are completely different and
 # not similar at atll. 
 # SCALE: [-1, +1]
+
+# We basically grab the words from /data/questions-words.txt which are 4 words per row (a,b,c,d)
+# We then create a query, where we take the trained word vector W
+# query = W[b] - W[a] + W[c]
+# And then grab the closes other vector that might land there
+# If the grabbed one equals c, then it's correct
 
 # ---- word analogy ----
 correct = 0
@@ -57,6 +64,19 @@ print("analogy accuracy: %.2f %% (%d of %d questions)" % (100.0 * correct / trie
 # We use the popular Benchmark WS-353 which is a dataset of 353 word PAIRS where HUMANS
 # wrote and ranked how similar words are, on a scale of 0-10
 # SCALE: [0, 10]
+
+# The only thing compared is the order. Do the pairs line up the same way?
+
+# All pairs from the ws353 get a ranking, based on how high the pair was rated [0, 10]
+# money/cash -> ranking 3
+# tiger/cat -> ranking 2
+# cup/coffe -> ranking 1
+# ... and so on
+# Same thing does our model as well
+# Then we just compare if they end up kind of the same way 
+# So: 
+# Humans: money/cash (ranked higher than) > tiger/cat > cup/coffee > king/cabbage
+# Model: money/cash (ranked higher than) > cup/coffee > tiger/cat > king/cabbage
 
 # ---- WS-353 ----
 human = []
