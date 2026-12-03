@@ -27,10 +27,16 @@ int vocab_size;         // the number of distinct words that our corpus might ha
                         // on every one of the words to make sure they all get selected evenly
                         
 long long *counts;      // counts[i] = how often word i appears 
+
 int *tokens;            // the corpus as word ids 
-long long n_tokens;
+
+long long n_tokens;     // all words, so actual words are in our training set
+                        // (prepare.py cuts words that are really rare and appear less than 5 times)
+                        // so it ends a bit less than actual pure word count in the corpus
+
 float *W;               // center vectors,  vocab_size x DIM 
 float *C;               // context vectors, vocab_size x DIM 
+
 int *table;             // negative-sampling table 
 
 // Same random number generator as word2vec.c
@@ -41,6 +47,8 @@ unsigned long long next_random(void) {
     return random_state;
 }
 
+// Used in training and pretty much decides the direction and how much the model is wrong
+// ALPHA decides the overall step size, how strong to push or pull the vectors 
 float sigmoid(float x) {
     return 1.0f / (1.0f + expf(-x));
 }
