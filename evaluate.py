@@ -5,7 +5,8 @@
 #   WS-353:       Spearman correlation between cosine similarity and
 #                 human similarity scores.
 #
-# Usage: python3 evaluate.py data/questions-words.txt data/ws353.csv
+# Usage: python3 evaluate.py data/questions-words.txt data/ws353.csv [label]
+# The results are also appended to out/results.txt
 # For me specifically: ~/.venvs/manim/bin/python evaluate.py data/questions-words.txt data/ws353.csv
 
 import sys
@@ -91,4 +92,18 @@ for line in open(sys.argv[2]):
 # Spearman = correlation of the ranks
 human_rank = np.argsort(np.argsort(human))
 model_rank = np.argsort(np.argsort(model))
-print("WS-353 spearman:  %.3f (%d pairs)" % (np.corrcoef(human_rank, model_rank)[0, 1], len(human)))
+spearman = np.corrcoef(human_rank, model_rank)[0, 1]
+print("WS-353 spearman:  %.3f (%d pairs)" % (spearman, len(human)))
+
+# ---- add the quality numbers to the shared results file ----
+# Run this right after the training run it belongs to. The optional 3rd argument
+# is a label for the version, e.g.: python3 evaluate.py data/questions-words.txt data/ws353.csv seq
+label = "unlabeled"
+if len(sys.argv) > 3:
+    label = sys.argv[3]
+
+f = open("out/results.txt", "a")
+f.write("quality (%s):\n" % label)
+f.write("analogy:    %.2f %%   (%d of %d)\n" % (100.0 * correct / tried, correct, tried))
+f.write("ws353:      %.3f     (%d pairs)\n\n" % (spearman, len(human)))
+f.close()

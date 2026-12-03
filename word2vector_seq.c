@@ -13,8 +13,9 @@
 #include <stdlib.h>
 #include <math.h>
 #include <time.h>
+#include <unistd.h>          // gethostname: the name of the machine we run on
 
-#define DIM        100       // D: length of each word vector 
+#define DIM       100       // D: length of each word vector 
 #define WINDOW     5         // m: max distance between center and context 
 #define NEGATIVE   5         // K: negative samples per pair 
 #define EPOCHS     5         // How many times to read through the whole text (corpus that we provide)
@@ -175,6 +176,8 @@ int main(void) {
     clock_t start;
     double seconds;
     FILE *f;
+    char host[256], date[64];
+    time_t now;
 
     // The corpus is the whole plain .txt
     load_corpus("data/generated/corpus.bin");
@@ -225,5 +228,18 @@ int main(void) {
     fwrite(W, sizeof(float), (long long)vocab_size * DIM, f);
     fclose(f);
     printf("saved out/W.bin\n");
+
+    // Add this run to the shared results file. Every version appends its own block,
+    // so all the numbers for the report end up in one place (out/results.txt)
+    gethostname(host, sizeof(host));
+    now = time(NULL);
+    strftime(date, sizeof(date), "%b %d %H:%M", localtime(&now));
+
+    f = fopen("out/results.txt", "a");
+    fprintf(f, "=== word2vector_seq | %s | host: %s ===\n", date, host);
+    fprintf(f, "settings:   DIM=%d  WINDOW=%d  NEGATIVE=%d  EPOCHS=%d  tokens=%lld\n",
+            DIM, WINDOW, NEGATIVE, EPOCHS, n_tokens);
+    fprintf(f, "training:   %.2f s   (%.3f M words/s)\n", seconds, total_steps / seconds / 1e6);
+    fclose(f);
     return 0;
 }
