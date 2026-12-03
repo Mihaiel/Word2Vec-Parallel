@@ -25,14 +25,16 @@ int vocab_size;         // the number of distinct words that our corpus might ha
                         // needed for negative sampling, because we wan't to sample based off
                         // the vocab_size by picking a random word e.g.: the 7952 -> and use ^0.75
                         // on every one of the words to make sure they all get selected evenly
+                        // around 71,290 unique words
                         
 long long *counts;      // counts[i] = how often word i appears 
 
 int *tokens;            // the corpus as word ids 
 
-long long n_tokens;     // all words, so actual words are in our training set
+long long n_tokens;     // all words, repeats included, so actual words are in our training set
                         // (prepare.py cuts words that are really rare and appear less than 5 times)
                         // so it ends a bit less than actual pure word count in the corpus
+                        // around 9,3 million
 
 float *W;               // center vectors,  vocab_size x DIM 
 float *C;               // context vectors, vocab_size x DIM 
@@ -116,7 +118,8 @@ void build_table(void) {
 /* One SGD step for the pair (center, context), equation (11):
      g_t  = alpha * (label_t - sigmoid(C_t . W_c))
      C_t += g_t * W_c
-     W_c += sum over t of g_t * C_t                                  */
+     W_c += sum over t of g_t * C_t     
+                                  */
 void train_pair(int center, int context, float alpha) {
     float *w = &W[(long long)center * DIM];
     float *c;
@@ -204,8 +207,10 @@ int main(void) {
 
             // random window size between 1 and WINDOW, as in original word2vec paper
             b = WINDOW - (int)(next_random() % WINDOW);
+
             for (j = t - b; j <= t + b; j++) {
                 if (j < 0 || j >= n_tokens || j == t) continue;
+                // center, context, alpha
                 train_pair(tokens[t], tokens[j], alpha);
             }
         }
