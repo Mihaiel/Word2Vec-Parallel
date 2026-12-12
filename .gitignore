@@ -4,3 +4,9 @@ ieee-compsoc.typ
 refs.bib
 /out/results.txt
 presentation
+# report drafts and build output
+main-ieee-12pages.typ
+main.pdf
+
+# macOS folder files
+.DS_Store
